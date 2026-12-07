@@ -1520,6 +1520,8 @@ def install_poetry_dependencies(query, path, poetry_export_extra_args, tmp_dir):
                 os.remove(poetry_lock_target_file)
             if poetry_toml_target_file:
                 os.remove(poetry_toml_target_file)
+            # Exported requirements file is a build artifact, not package content
+            os.remove(os.path.join(temp_dir, "requirements.txt"))
 
             yield temp_dir
 
@@ -1723,6 +1725,13 @@ def install_uv_dependencies(query, path, uv_export_extra_args, tmp_dir):
                 os.remove(uv_lock_target)
             except FileNotFoundError:
                 log.debug("uv_lock_target already removed: %s", uv_lock_target)
+
+        # Exported requirements files are build artifacts, not package content
+        for exported in ("requirements.txt", "requirements.txt.bak"):
+            try:
+                os.remove(os.path.join(temp_dir, exported))
+            except FileNotFoundError:
+                pass
 
         yield temp_dir
 

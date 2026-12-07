@@ -290,3 +290,44 @@ idna==3.11
         pyproject_path = "examples/fixtures/python-app-uv-no-lock/pyproject.toml"
         if os.path.exists(pyproject_path):
             assert get_build_system_from_pyproject_toml(pyproject_path) == "uv"
+
+
+EXPORTED_REQUIREMENTS = "requests==2.31.0\n"
+
+
+def _write_exported_requirements(cmd, *args, **kwargs):
+    # Simulate "poetry export" / "uv export" writing requirements.txt into the build dir
+    cwd = kwargs.get("cwd") or os.getcwd()
+    if "export" in cmd:
+        with open(os.path.join(cwd, "requirements.txt"), "w") as f:
+            f.write(EXPORTED_REQUIREMENTS)
+
+
+def test_poetry_exported_requirements_not_in_package():
+    from package import install_poetry_dependencies
+
+    query = Mock()
+    query.runtime = "python3.12"
+    query.docker = None
+    query.quiet = True
+
+    with patch("package.check_call", side_effect=_write_exported_requirements):
+        with install_poetry_dependencies(
+            query, "examples/fixtures/python-app-poetry", [], None
+        ) as temp_dir:
+            assert not os.path.exists(os.path.join(temp_dir, "requirements.txt"))
+
+
+def test_uv_exported_requirements_not_in_package():
+    query = Mock()
+    query.runtime = "python3.12"
+    query.docker = None
+
+    with (
+        patch("package.check_call", side_effect=_write_exported_requirements),
+        patch("package.check_output", return_value=b"uv 0.9.21"),
+    ):
+        with install_uv_dependencies(
+            query, "examples/fixtures/python-app-uv", [], None
+        ) as temp_dir:
+            assert not os.path.exists(os.path.join(temp_dir, "requirements.txt"))
