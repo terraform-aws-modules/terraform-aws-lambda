@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [8.13.4](https://github.com/terraform-aws-modules/terraform-aws-lambda/compare/v8.13.3...v8.13.4) (2026-12-07)
+
+### Bug Fixes
+
+* Remove exported requirements.txt from poetry and uv build artifacts ([#787](https://github.com/terraform-aws-modules/terraform-aws-lambda/issues/787)) ([e4c4722](https://github.com/terraform-aws-modules/terraform-aws-lambda/commit/e4c4722644ec50856b4602f87f2c8910a2b501cb))
+
 ## [8.13.3](https://github.com/terraform-aws-modules/terraform-aws-lambda/compare/v8.13.2...v8.13.3) (2026-11-25)
 
 ### Bug Fixes
